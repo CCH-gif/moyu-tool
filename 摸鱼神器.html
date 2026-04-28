@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业员工绩效管理系统 v3.2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .title-bar {
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: default;
+            user-select: none;
+        }
+
+        .title-bar h1 {
+            font-size: 16px;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-bar h1::before {
+            content: '📊';
+        }
+
+        .status {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            text-align: center;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .game-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .game-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .game-card h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .game-card p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .game-area {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 350px;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .game-header h3 {
+            color: #2c3e50;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
+        #snakeCanvas, #tetrisCanvas, #minesweeperCanvas {
+            display: block;
+            margin: 0 auto;
+            background: #2c3e50;
+            border-radius: 5px;
+        }
+
+        .typing-area {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .typing-text {
+            font-size: 24px;
+            line-height: 1.8;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            min-height: 120px;
+        }
+
+        .typing-text .current {
+            background: #667eea;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .typing-text .correct {
+            color: #27ae60;
+        }
+
+        .typing-text .wrong {
+            color: #e74c3c;
+            text-decoration: underline;
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .typing-input:focus {
+            border-color: #667eea;
+        }
+
+        .typing-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 16px;
+            color: #6c757d;
+        }
+
+        .stat-item span {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        #snakeCanvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .snake-info {
+            text-align: center;
+            margin-top: 10px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .control-hint {
+            text-align: center;
+            margin-top: 10px;
+            color: #adb5bd;
+            font-size: 12px;
+        }
+
+        .meme-section {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .meme-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .meme-img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .meme-text {
+            font-size: 18px;
+            color: #e74c3c;
+            font-weight: bold;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .quotes-section {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        .quotes-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .quote {
+            font-size: 16px;
+            color: #2c3e50;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .quote .author {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .operator-container {
+            display: flex;
+            gap: 20px;
+            height: 550px;
+        }
+
+        .operator-sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .operator-sidebar h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-item {
+            padding: 10px 12px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #495057;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            border-color: #667eea;
+            transform: translateX(3px);
+        }
+
+        .task-item.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .task-item.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .task-item .task-status {
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .operator-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .operator-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .task-hint {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .operator-content {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .code-editor-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-label {
+            font-size: 13px;
+            color: #495057;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .code-editor {
+            flex: 1;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            resize: none;
+            outline: none;
+        }
+
+        .code-editor:focus {
+            border-color: #667eea;
+        }
+
+        .test-case-section {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .test-cases {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .test-case {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            border-left: 3px solid #dee2e6;
+        }
+
+        .test-case.pass {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .test-case.fail {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .test-case-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .test-case-content {
+            color: #6c757d;
+            font-family: monospace;
+        }
+
+        .operator-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-test, .btn-hint, .btn-reset {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-test {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-test:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-hint {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-hint:hover {
+            background: #e0a800;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        .btn-answer {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-answer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-explain {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .btn-explain:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+
+        .operator-output {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .operator-output .section-label {
+            color: #d4d4d4;
+        }
+
+        #testOutput {
+            margin: 0;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #9cdcfe;
+            white-space: pre-wrap;
+        }
+
+        .operator-explain {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .operator-explain .section-label {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .explain-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #2c3e50;
+        }
+
+        .explain-content h4 {
+            color: #8e44ad;
+            margin: 10px 0 5px 0;
+            font-size: 15px;
+        }
+
+        .explain-content p {
+            margin: 5px 0;
+        }
+
+        .explain-content code {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .explain-content ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .explain-content li {
+            margin: 4px 0;
+        }
+
+        .operator-progress {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .operator-progress .stat-item {
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .minesweeper-grid {
+            display: grid;
+            gap: 2px;
+            background: #dee2e6;
+            padding: 10px;
+            border-radius: 8px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .mine-cell {
+            width: 30px;
+            height: 30px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .mine-cell:hover:not(.revealed) {
+            background: #ced4da;
+        }
+
+        .mine-cell.revealed {
+            background: #f8f9fa;
+            cursor: default;
+        }
+
+        .mine-cell.mine {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .mine-cell.flag {
+            background: #ffc107;
+        }
+
+        .color-1 { color: #3498db; }
+        .color-2 { color: #27ae60; }
+        .color-3 { color: #e74c3c; }
+        .color-4 { color: #8e44ad; }
+        .color-5 { color: #e67e22; }
+        .color-6 { color: #16a085; }
+        .color-7 { color: #2c3e50; }
+        .color-8 { color: #7f8c8d; }
+
+        .start-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .start-screen h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .win-message, .lose-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 100;
+            display: none;
+        }
+
+        .win-message h2, .lose-message h2 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .win-message h2 {
+            color: #27ae60;
+        }
+
+        .lose-message h2 {
+            color: #e74c3c;
+        }
+
+        .win-message p, .lose-message p {
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title-bar">
+            <h1>企业员工绩效管理系统 v3.2</h1>
+            <div class="status">
+                <span id="clock">00:00:00</span> | 在线 | 员工ID: <span id="employeeId">8866</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="game-selector" id="gameSelector">
+                <div class="game-card active" data-game="home">
+                    <div class="icon">🏠</div>
+                    <h3>摸鱼大厅</h3>
+                    <p>欢迎回来，打工人！</p>
+                </div>
+                <div class="game-card" data-game="snake">
+                    <div class="icon">🐍</div>
+                    <h3>贪吃蛇</h3>
+                    <p>经典怀旧小游戏</p>
+                </div>
+                <div class="game-card" data-game="2048">
+                    <div class="icon">🔢</div>
+                    <h3>2048</h3>
+                    <p>益智数字游戏</p>
+                </div>
+                <div class="game-card" data-game="typing">
+                    <div class="icon">⌨️</div>
+                    <h3>打字练习</h3>
+                    <p>提升打字速度</p>
+                </div>
+                <div class="game-card" data-game="minesweeper">
+                    <div class="icon">💣</div>
+                    <h3>扫雷</h3>
+                    <p>经典布雷游戏</p>
+                </div>
+                <div class="game-card" data-game="tetris">
+                    <div class="icon">🧱</div>
+                    <h3>俄罗斯方块</h3>
+                    <p>消除方块</p>
+                </div>
+                <div class="game-card" data-game="meme">
+                    <div class="icon">😂</div>
+                    <h3>摸鱼语录</h3>
+                    <p>打工人必看</p>
+                </div>
+                <div class="game-card" data-game="quotes">
+                    <div class="icon">💭</div>
+                    <h3>心灵鸡汤</h3>
+                    <p>老板听不见</p>
+                </div>
+                <div class="game-card" data-game="operator">
+                    <div class="icon">⚡</div>
+                    <h3>算子开发</h3>
+                    <p>昇腾AI算子训练</p>
+                </div>
+            </div>
+
+            <div class="game-area" id="homeArea">
+                <div class="start-screen">
+                    <h2>👋 欢迎回来，尊敬的用户</h2>
+                    <p>检测到您已完成今日工作汇报，现在可以开始放松一下</p>
+                    <p style="font-size: 12px; color: #adb5bd;">提示：点击上方游戏卡片开始摸鱼 | 按 ESC 返回大厅</p>
+                    <button class="btn-start" onclick="showRandomGame()">🎯 随机开始</button>
+                </div>
+            </div>
+
+            <div class="game-area" id="snakeArea">
+                <div class="game-header">
+                    <h3>🐍 贪吃蛇 - 绩效提升训练</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="game-info">
+                    当前分数: <span id="snakeScore">0</span> | 最高分: <span id="snakeHighScore">0</span>
+                </div>
+                <canvas id="snakeCanvas" width="400" height="400"></canvas>
+                <div class="control-hint">使用 ↑ ↓ ← → 方向键控制蛇的移动 | 空格键暂停</div>
+            </div>
+
+            <div class="game-area" id="tetrisArea">
+                <div class="game-header">
+                    <h3>🧱 俄罗斯方块 - 压力释放训练</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="game-info">
+                    当前分数: <span id="tetrisScore">0</span> | 最高分: <span id="tetrisHighScore">0</span>
+                </div>
+                <canvas id="tetrisCanvas" width="300" height="500"></canvas>
+                <div class="control-hint">使用 ← → 移动，↑ 旋转，↓ 加速下落 | 空格键暂停</div>
+            </div>
+
+            <div class="game-area" id="typingArea">
+                <div class="game-header">
+                    <h3>⌨️ 打字练习 - 效率提升培训</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="typing-stats">
+                    <div class="stat-item">速度: <span id="wpm">0</span> 字/分钟</div>
+                    <div class="stat-item">正确率: <span id="accuracy">100</span>%</div>
+                    <div class="stat-item">进度: <span id="progress">0</span>%</div>
+                </div>
+                <div class="typing-area">
+                    <div class="typing-text" id="typingText"></div>
+                    <input type="text" class="typing-input" id="typingInput" placeholder="请开始打字..." autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div class="game-area" id="minesweeperArea">
+                <div class="game-header">
+                    <h3>💣 扫雷 - 风险评估训练</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="game-info">
+                    剩余地雷: <span id="minesLeft">10</span> | 用时: <span id="mineTime">0</span>秒
+                    <button class="btn-back" onclick="initMinesweeper()" style="margin-left: 20px;">重新开始</button>
+                </div>
+                <div class="minesweeper-grid" id="minesweeperGrid"></div>
+                <div class="control-hint">左键点击揭开格子，右键标记地雷</div>
+            </div>
+
+            <div class="game-area" id="2048Area">
+                <div class="game-header">
+                    <h3>🔢 2048 - 数值分析训练</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="game-info">
+                    当前分数: <span id="game2048Score">0</span> | 最高分: <span id="game2048HighScore">0</span>
+                </div>
+                <div id="game2048Board" style="display: grid; grid-template-columns: repeat(4, 80px); gap: 10px; justify-content: center; margin: 20px 0;"></div>
+                <div class="control-hint">使用 ↑ ↓ ← → 移动所有数字块 | 重新开始按 R 键</div>
+            </div>
+
+            <div class="game-area" id="memeArea">
+                <div class="game-header">
+                    <h3>😂 摸鱼语录 - 精神放松区</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="meme-section">
+                    <div id="memeContainer">
+                        <div class="meme-text" id="memeText">加载中...</div>
+                        <button class="btn-start" onclick="nextMeme()" style="margin-top: 20px;">下一条 →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-area" id="quotesArea">
+                <div class="game-header">
+                    <h3>💭 心灵鸡汤 - 心理建设区</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="quotes-section" id="quotesContainer"></div>
+            </div>
+
+            <div class="game-area" id="operatorArea">
+                <div class="game-header">
+                    <h3>⚡ 算子开发 - 昇腾AI训练营</h3>
+                    <button class="btn-back" onclick="goHome()">← 返回大厅</button>
+                </div>
+                <div class="operator-container">
+                    <div class="operator-sidebar">
+                        <h4>📚 任务目录</h4>
+                        <div class="task-list" id="taskList"></div>
+                    </div>
+                    <div class="operator-main">
+                        <div class="operator-header-info">
+                            <span class="task-title" id="currentTaskTitle">选择左侧任务开始</span>
+                            <span class="task-hint" id="taskHint">💡 提示：仔细阅读任务要求和代码模板</span>
+                        </div>
+                        <div class="operator-content">
+                            <div class="code-editor-section">
+                                <div class="section-label">📝 算子代码</div>
+                                <textarea class="code-editor" id="operatorCode" placeholder="// 在此编写算子代码..."></textarea>
+                            </div>
+                            <div class="test-case-section">
+                                <div class="section-label">🧪 测试用例</div>
+                                <div class="test-cases" id="testCases"></div>
+                            </div>
+                        </div>
+                        <div class="operator-actions">
+                            <button class="btn-test" id="btnRunTest">▶ 运行测试</button>
+                            <button class="btn-hint" id="btnShowHint">💡 查看提示</button>
+                            <button class="btn-reset" id="btnResetCode">🔄 重置代码</button>
+                            <button class="btn-answer" id="btnShowAnswer">📖 查看答案</button>
+                            <button class="btn-explain" id="btnShowExplain">📚 查看解释</button>
+                        </div>
+                        <div class="operator-output" id="operatorOutput">
+                            <div class="section-label">📋 运行结果</div>
+                            <pre id="testOutput">等待运行...</pre>
+                        </div>
+                        <div class="operator-explain" id="operatorExplain">
+                            <div class="section-label">📚 算法解释</div>
+                            <div class="explain-content" id="explainContent">点击"查看解释"按钮了解算子原理...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="win-message" id="winMessage">
+        <h2>🎉 太棒了！</h2>
+        <p id="winText">恭喜你获得胜利！</p>
+        <button class="btn-start" onclick="closeMessage()">再来一次</button>
+    </div>
+
+    <div class="lose-message" id="loseMessage">
+        <h2>😅 游戏结束</h2>
+        <p id="loseText">没关系，再试一次！</p>
+        <button class="btn-start" onclick="closeMessage()">重新开始</button>
+    </div>
+
+    <script>
+        let currentGame = 'home';
+        let snakeHighScore = localStorage.getItem('snakeHighScore') || 0;
+        let tetrisHighScore = localStorage.getItem('tetrisHighScore') || 0;
+        let game2048HighScore = localStorage.getItem('game2048HighScore') || 0;
+
+        document.getElementById('snakeHighScore').textContent = snakeHighScore;
+        document.getElementById('tetrisHighScore').textContent = tetrisHighScore;
+        document.getElementById('game2048HighScore').textContent = game2048HighScore;
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('zh-CN', {hour12: false});
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        const memes = [
+            "上班的目的：不是为了赚钱，是为了按时还花呗。",
+            "工作是为了生活，但生活不是为了工作。",
+            "周一到周五：熬。周六和周日：补觉。",
+            "今天的努力，明天还不一定能记住。",
+            "别跟我谈理想，我的理想是不上班。",
+            "工资发下来前：省着花。工资发下来后：花呗。",
+            "周一的我：是机器。周五的我：才是人。",
+            "别人上班是工作，我上班是坐牢。",
+            "人生最大的谎言：马云说的「我对钱不感兴趣」。",
+            "上班族的三大错觉：手机响了、有人叫我、明天会更好。",
+            "摸鱼一时爽，一直摸鱼一直爽。",
+            "我不是在摸鱼，我是在思考人生。",
+            "上班的意义：让老板过上更好的生活。",
+            "每天对着电脑，心里想着诗和远方。",
+            "工作的最高境界：拿工资的同时还能摸鱼。",
+            "别人上班赚钱，我上班续命。",
+            "周一综合征：困、累、想辞职。",
+            "真正的勇士，敢于面对周六的闹钟。",
+            "工作嘛，最重要的是保持心情愉悦（摸鱼）。",
+            "能坐着绝不站着，能躺着绝不坐着。"
+        ];
+
+        const quotes = [
+            { text: "生活不止眼前的苟且，还有诗和远方的田野。", author: "高晓松" },
+            { text: "世界上只有一种真正的英雄主义，那就是在认清生活的真相后依然热爱生活。", author: "罗曼·罗兰" },
+            { text: "当你老了，回顾一生，就会发觉：什么时候出国读书、什么时候决定做第一份职业、何时选定了对象而恋爱、什么时候结婚，其实都是命运的巨变。", author: "陶杰《杀鹌鹑的少女》" },
+            { text: "我们听过无数的道理，却仍旧过不好这一生。", author: "《后会无期》" },
+            { text: "人的一切痛苦，本质上都是对自己无能的愤怒。", author: "王小波" },
+            { text: "有些事不是看到了希望才去坚持，而是因为坚持才会看到希望。", author: "《十宗罪》" },
+            { text: "从来如此，便对吗？", author: "鲁迅《狂人日记》" },
+            { text: "纵有疾风起，人生不言弃。", author: "保罗·瓦雷里" },
+            { text: "没有人是一座孤岛，在大海里独踞。", author: "约翰·多恩" },
+            { text: "你要批评指点四周风景，首先要爬上屋顶。", author: "歌德" }
+        ];
+
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const game = card.dataset.game;
+                switchGame(game);
+            });
+        });
+
+        function switchGame(game) {
+            currentGame = game;
+            document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-game="${game}"]`).classList.add('active');
+
+            document.querySelectorAll('.game-area').forEach(a => a.classList.remove('active'));
+
+            switch(game) {
+                case 'home':
+                    document.getElementById('homeArea').classList.add('active');
+                    break;
+                case 'snake':
+                    document.getElementById('snakeArea').classList.add('active');
+                    initSnake();
+                    break;
+                case 'tetris':
+                    document.getElementById('tetrisArea').classList.add('active');
+                    initTetris();
+                    break;
+                case 'typing':
+                    document.getElementById('typingArea').classList.add('active');
+                    initTyping();
+                    break;
+                case 'minesweeper':
+                    document.getElementById('minesweeperArea').classList.add('active');
+                    initMinesweeper();
+                    break;
+                case '2048':
+                    document.getElementById('2048Area').classList.add('active');
+                    init2048();
+                    break;
+                case 'meme':
+                    document.getElementById('memeArea').classList.add('active');
+                    showMeme();
+                    break;
+                case 'quotes':
+                    document.getElementById('quotesArea').classList.add('active');
+                    showQuotes();
+                    break;
+                case 'operator':
+                    document.getElementById('operatorArea').classList.add('active');
+                    initOperator();
+                    break;
+            }
+        }
+
+        function goHome() {
+            switchGame('home');
+            document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+            document.querySelector('[data-game="home"]').classList.add('active');
+        }
+
+        function showRandomGame() {
+            const games = ['snake', 'tetris', 'typing', 'minesweeper', '2048', 'meme', 'quotes', 'operator'];
+            const randomGame = games[Math.floor(Math.random() * games.length)];
+            switchGame(randomGame);
+        }
+
+        function closeMessage() {
+            document.getElementById('winMessage').style.display = 'none';
+            document.getElementById('loseMessage').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                goHome();
+            }
+        });
+
+        let snakeGame = null;
+        let tetrisGame = null;
+
+        function initSnake() {
+            if (snakeGame) return;
+
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            const gridSize = 20;
+            const tileCount = canvas.width / gridSize;
+
+            let snake = [];
+            let snakeLength = 5;
+            let snakeX = 10;
+            let snakeY = 10;
+            let velocityX = 0;
+            let velocityY = 0;
+            let foodX = 15;
+            let foodY = 15;
+            let score = 0;
+            let gameRunning = false;
+            let gameLoop = null;
+
+            function resetSnake() {
+                snake = [];
+                for (let i = 0; i < snakeLength; i++) {
+                    snake.push({x: snakeX - i, y: snakeY});
+                }
+                score = 0;
+                document.getElementById('snakeScore').textContent = score;
+                placeFood();
+            }
+
+            function placeFood() {
+                foodX = Math.floor(Math.random() * tileCount);
+                foodY = Math.floor(Math.random() * tileCount);
+                for (let segment of snake) {
+                    if (segment.x === foodX && segment.y === foodY) {
+                        placeFood();
+                        break;
+                    }
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = '#2c3e50';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.arc(foodX * gridSize + gridSize/2, foodY * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let i = 0; i < snake.length; i++) {
+                    ctx.fillStyle = i === 0 ? '#27ae60' : '#2ecc71';
+                    ctx.fillRect(snake[i].x * gridSize, snake[i].y * gridSize, gridSize - 2, gridSize - 2);
+                }
+            }
+
+            function update() {
+                if (!gameRunning) return;
+
+                snakeX += velocityX;
+                snakeY += velocityY;
+
+                if (snakeX < 0 || snakeX >= tileCount || snakeY < 0 || snakeY >= tileCount) {
+                    gameOver();
+                    return;
+                }
+
+                for (let segment of snake) {
+                    if (segment.x === snakeX && segment.y === snakeY) {
+                        gameOver();
+                        return;
+                    }
+                }
+
+                snake.unshift({x: snakeX, y: snakeY});
+
+                if (snakeX === foodX && snakeY === foodY) {
+                    score += 10;
+                    snakeLength++;
+                    document.getElementById('snakeScore').textContent = score;
+                    placeFood();
+
+                    if (score > snakeHighScore) {
+                        snakeHighScore = score;
+                        localStorage.setItem('snakeHighScore', snakeHighScore);
+                        document.getElementById('snakeHighScore').textContent = snakeHighScore;
+                    }
+                } else {
+                    while (snake.length > snakeLength) {
+                        snake.pop();
+                    }
+                }
+
+                draw();
+                gameLoop = setTimeout(update, 100);
+            }
+
+            function gameOver() {
+                gameRunning = false;
+                document.getElementById('loseText').textContent = `得分：${score}，再接再厉！`;
+                document.getElementById('loseMessage').style.display = 'block';
+            }
+
+            function startGame() {
+                if (gameLoop) clearTimeout(gameLoop);
+                resetSnake();
+                gameRunning = true;
+                velocityX = 1;
+                velocityY = 0;
+                draw();
+                update();
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (!document.getElementById('snakeArea').classList.contains('active')) return;
+
+                switch(e.key) {
+                    case 'ArrowUp':
+                        if (velocityY !== 1) {velocityX = 0; velocityY = -1;}
+                        e.preventDefault();
+                        break;
+                    case 'ArrowDown':
+                        if (velocityY !== -1) {velocityX = 0; velocityY = 1;}
+                        e.preventDefault();
+                        break;
+                    case 'ArrowLeft':
+                        if (velocityX !== 1) {velocityX = -1; velocityY = 0;}
+                        e.preventDefault();
+                        break;
+                    case 'ArrowRight':
+                        if (velocityX !== -1) {velocityX = 1; velocityY = 0;}
+                        e.preventDefault();
+                        break;
+                    case ' ':
+                        gameRunning = !gameRunning;
+                        if (gameRunning) update();
+                        e.preventDefault();
+                        break;
+                }
+            });
+
+            snakeGame = { start: startGame };
+            startGame();
+        }
+
+        const tetrisShapes = [
+            [[1,1,1,1]],
+            [[1,1],[1,1]],
+            [[0,1,0],[1,1,1]],
+            [[1,0,0],[1,1,1]],
+            [[0,0,1],[1,1,1]],
+            [[1,1,0],[0,1,1]],
+            [[0,1,1],[1,1,0]]
+        ];
+
+        const tetrisColors = ['#e74c3c', '#3498db', '#27ae60', '#f1c40f', '#9b59b6', '#e67e22', '#1abc9c'];
+
+        function initTetris() {
+            if (tetrisGame) return;
+
+            const canvas = document.getElementById('tetrisCanvas');
+            const ctx = canvas.getContext('2d');
+            const blockSize = 25;
+            const cols = canvas.width / blockSize;
+            const rows = canvas.height / blockSize;
+
+            let board = [];
+            let currentShape = null;
+            let currentX = 0;
+            let currentY = 0;
+            let currentColor = '';
+            let score = 0;
+            let gameRunning = false;
+            let gameLoop = null;
+            let paused = false;
+
+            function createBoard() {
+                board = [];
+                for (let r = 0; r < rows; r++) {
+                    board[r] = [];
+                    for (let c = 0; c < cols; c++) {
+                        board[r][c] = null;
+                    }
+                }
+            }
+
+            function drawBoard() {
+                ctx.fillStyle = '#2c3e50';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (board[r][c]) {
+                            ctx.fillStyle = board[r][c];
+                            ctx.fillRect(c * blockSize, r * blockSize, blockSize - 1, blockSize - 1);
+                        }
+                    }
+                }
+            }
+
+            function drawShape() {
+                if (!currentShape) return;
+                ctx.fillStyle = currentColor;
+                for (let r = 0; r < currentShape.length; r++) {
+                    for (let c = 0; c < currentShape[r].length; c++) {
+                        if (currentShape[r][c]) {
+                            ctx.fillRect((currentX + c) * blockSize, (currentY + r) * blockSize, blockSize - 1, blockSize - 1);
+                        }
+                    }
+                }
+            }
+
+            function canMove(shape, x, y) {
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            let newX = x + c;
+                            let newY = y + r;
+                            if (newX < 0 || newX >= cols || newY >= rows) return false;
+                            if (newY >= 0 && board[newY][newX]) return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            function lockShape() {
+                for (let r = 0; r < currentShape.length; r++) {
+                    for (let c = 0; c < currentShape[r].length; c++) {
+                        if (currentShape[r][c]) {
+                            if (currentY + r < 0) {
+                                gameOver();
+                                return;
+                            }
+                            board[currentY + r][currentX + c] = currentColor;
+                        }
+                    }
+                }
+                clearLines();
+                spawnShape();
+            }
+
+            function clearLines() {
+                for (let r = rows - 1; r >= 0; r--) {
+                    if (board[r].every(cell => cell !== null)) {
+                        board.splice(r, 1);
+                        board.unshift(new Array(cols).fill(null));
+                        score += 100;
+                        document.getElementById('tetrisScore').textContent = score;
+
+                        if (score > tetrisHighScore) {
+                            tetrisHighScore = score;
+                            localStorage.setItem('tetrisHighScore', tetrisHighScore);
+                            document.getElementById('tetrisHighScore').textContent = tetrisHighScore;
+                        }
+
+                        r++;
+                    }
+                }
+            }
+
+            function spawnShape() {
+                let shapeIndex = Math.floor(Math.random() * tetrisShapes.length);
+                currentShape = tetrisShapes[shapeIndex].map(row => [...row]);
+                currentColor = tetrisColors[shapeIndex];
+                currentX = Math.floor((cols - currentShape[0].length) / 2);
+                currentY = 0;
+
+                if (!canMove(currentShape, currentX, currentY)) {
+                    gameOver();
+                }
+            }
+
+            function rotateShape() {
+                let rotated = [];
+                for (let c = 0; c < currentShape[0].length; c++) {
+                    rotated[c] = [];
+                    for (let r = currentShape.length - 1; r >= 0; r--) {
+                        rotated[c].push(currentShape[r][c]);
+                    }
+                }
+                if (canMove(rotated, currentX, currentY)) {
+                    currentShape = rotated;
+                }
+            }
+
+            function draw() {
+                drawBoard();
+                drawShape();
+            }
+
+            function update() {
+                if (!gameRunning || paused) return;
+
+                if (canMove(currentShape, currentX, currentY + 1)) {
+                    currentY++;
+                } else {
+                    lockShape();
+                }
+
+                draw();
+                gameLoop = setTimeout(update, 300);
+            }
+
+            function gameOver() {
+                gameRunning = false;
+                document.getElementById('loseText').textContent = `得分：${score}，方块堆满了！`;
+                document.getElementById('loseMessage').style.display = 'block';
+            }
+
+            function startGame() {
+                if (gameLoop) clearTimeout(gameLoop);
+                createBoard();
+                score = 0;
+                document.getElementById('tetrisScore').textContent = score;
+                gameRunning = true;
+                paused = false;
+                spawnShape();
+                draw();
+                update();
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (!document.getElementById('tetrisArea').classList.contains('active')) return;
+
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        if (canMove(currentShape, currentX - 1, currentY)) currentX--;
+                        break;
+                    case 'ArrowRight':
+                        if (canMove(currentShape, currentX + 1, currentY)) currentX++;
+                        break;
+                    case 'ArrowDown':
+                        if (canMove(currentShape, currentX, currentY + 1)) currentY++;
+                        break;
+                    case 'ArrowUp':
+                        rotateShape();
+                        break;
+                    case ' ':
+                        paused = !paused;
+                        if (gameRunning && !paused) update();
+                        break;
+                }
+                draw();
+                e.preventDefault();
+            });
+
+            tetrisGame = { start: startGame };
+            startGame();
+        }
+
+        let typingTexts = [
+            "锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。这首古诗告诉我们每一粒粮食都来之不易，我们要珍惜粮食，不能浪费一粥一饭。",
+            "床前明月光，疑是地上霜。举头望明月，低头思故乡。这是唐代诗人李白的名句，表达了诗人对故乡的深深思念之情。",
+            "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。这首诗描绘了春天的美好景象，以及诗人对春光易逝的感慨。",
+            "白日依山尽，黄河入海流。欲穷千里目，更上一层楼。这首诗句表达了诗人积极向上的精神，鼓励人们不断追求更高的境界。",
+            "空山不见人，但闻人语响。返景入深林，复照青苔上。这首诗描绘了一幅幽静的山林图景，表达了诗人对自然之美的向往。"
+        ];
+
+        let currentTypingText = '';
+        let typedChars = 0;
+        let correctChars = 0;
+        let startTime = null;
+        let typingTimer = null;
+
+        function initTyping() {
+            currentTypingText = typingTexts[Math.floor(Math.random() * typingTexts.length)];
+            typedChars = 0;
+            correctChars = 0;
+            startTime = null;
+
+            const textDisplay = document.getElementById('typingText');
+            const input = document.getElementById('typingInput');
+
+            textDisplay.innerHTML = currentTypingText;
+            input.value = '';
+            input.focus();
+
+            document.getElementById('wpm').textContent = '0';
+            document.getElementById('accuracy').textContent = '100';
+            document.getElementById('progress').textContent = '0';
+
+            if (typingTimer) clearInterval(typingTimer);
+        }
+
+        document.getElementById('typingInput').addEventListener('input', function() {
+            if (!document.getElementById('typingArea').classList.contains('active')) return;
+
+            let inputText = this.value;
+            typedChars = inputText.length;
+
+            if (typedChars === 1) {
+                startTime = Date.now();
+                typingTimer = setInterval(updateTypingStats, 1000);
+            }
+
+            if (typedChars > currentTypingText.length) {
+                this.value = inputText.substring(0, currentTypingText.length);
+                typedChars = currentTypingText.length;
+            }
+
+            correctChars = 0;
+            for (let i = 0; i < typedChars; i++) {
+                if (inputText[i] === currentTypingText[i]) {
+                    correctChars++;
+                }
+            }
+
+            renderTypingText();
+
+            if (typedChars >= currentTypingText.length) {
+                finishTyping();
+            }
+        });
+
+        function renderTypingText() {
+            const textDisplay = document.getElementById('typingText');
+            let html = '';
+
+            for (let i = 0; i < currentTypingText.length; i++) {
+                if (i < typedChars) {
+                    if (i < correctChars) {
+                        html += `<span class="correct">${currentTypingText[i]}</span>`;
+                    } else {
+                        html += `<span class="wrong">${currentTypingText[i]}</span>`;
+                    }
+                } else if (i === typedChars) {
+                    html += `<span class="current">${currentTypingText[i]}</span>`;
+                } else {
+                    html += currentTypingText[i];
+                }
+            }
+
+            textDisplay.innerHTML = html;
+            document.getElementById('progress').textContent = Math.round((typedChars / currentTypingText.length) * 100);
+        }
+
+        function updateTypingStats() {
+            if (!startTime) return;
+
+            let elapsedMinutes = (Date.now() - startTime) / 60000;
+            let words = correctChars / 2;
+            let wpm = Math.round(words / elapsedMinutes);
+
+            document.getElementById('wpm').textContent = wpm;
+            document.getElementById('accuracy').textContent = typedChars > 0 ? Math.round((correctChars / typedChars) * 100) : 100;
+        }
+
+        function finishTyping() {
+            clearInterval(typingTimer);
+            updateTypingStats();
+
+            let wpm = parseInt(document.getElementById('wpm').textContent);
+            let accuracy = parseInt(document.getElementById('accuracy').textContent);
+
+            document.getElementById('winText').textContent = `打字速度：${wpm}字/分钟，正确率：${accuracy}%！`;
+            document.getElementById('winMessage').style.display = 'block';
+
+            setTimeout(() => {
+                initTyping();
+            }, 3000);
+        }
+
+        let minesweeperBoard = [];
+        let revealedBoard = [];
+        let flaggedBoard = [];
+        let minesCount = 10;
+        let boardSize = 10;
+        let mineStartTime = null;
+        let mineTimer = null;
+        let mineGameOver = false;
+
+        function initMinesweeper() {
+            boardSize = 10;
+            minesCount = 10;
+            mineGameOver = false;
+
+            minesweeperBoard = [];
+            revealedBoard = [];
+            flaggedBoard = [];
+
+            for (let r = 0; r < boardSize; r++) {
+                minesweeperBoard[r] = [];
+                revealedBoard[r] = [];
+                flaggedBoard[r] = [];
+                for (let c = 0; c < boardSize; c++) {
+                    minesweeperBoard[r][c] = 0;
+                    revealedBoard[r][c] = false;
+                    flaggedBoard[r][c] = false;
+                }
+            }
+
+            let minesPlaced = 0;
+            while (minesPlaced < minesCount) {
+                let r = Math.floor(Math.random() * boardSize);
+                let c = Math.floor(Math.random() * boardSize);
+                if (minesweeperBoard[r][c] !== -1) {
+                    minesweeperBoard[r][c] = -1;
+                    minesPlaced++;
+                }
+            }
+
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (minesweeperBoard[r][c] !== -1) {
+                        let count = 0;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                let nr = r + dr;
+                                let nc = c + dc;
+                                if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize && minesweeperBoard[nr][nc] === -1) {
+                                    count++;
+                                }
+                            }
+                        }
+                        minesweeperBoard[r][c] = count;
+                    }
+                }
+            }
+
+            document.getElementById('minesLeft').textContent = minesCount;
+            document.getElementById('mineTime').textContent = '0';
+
+            if (mineTimer) clearInterval(mineTimer);
+            mineStartTime = Date.now();
+            mineTimer = setInterval(() => {
+                if (!mineGameOver) {
+                    document.getElementById('mineTime').textContent = Math.floor((Date.now() - mineStartTime) / 1000);
+                }
+            }, 1000);
+
+            renderMinesweeper();
+        }
+
+        function renderMinesweeper() {
+            const grid = document.getElementById('minesweeperGrid');
+            grid.style.gridTemplateColumns = `repeat(${boardSize}, 30px)`;
+            grid.innerHTML = '';
+
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    let cell = document.createElement('button');
+                    cell.className = 'mine-cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+
+                    if (revealedBoard[r][c]) {
+                        cell.classList.add('revealed');
+                        if (minesweeperBoard[r][c] === -1) {
+                            cell.classList.add('mine');
+                            cell.textContent = '💣';
+                        } else if (minesweeperBoard[r][c] > 0) {
+                            cell.textContent = minesweeperBoard[r][c];
+                            cell.classList.add(`color-${minesweeperBoard[r][c]}`);
+                        }
+                    } else if (flaggedBoard[r][c]) {
+                        cell.classList.add('flag');
+                        cell.textContent = '🚩';
+                    }
+
+                    cell.addEventListener('click', () => handleMineClick(r, c));
+                    cell.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        handleRightClick(r, c);
+                    });
+
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function handleMineClick(r, c) {
+            if (mineGameOver || revealedBoard[r][c] || flaggedBoard[r][c]) return;
+
+            if (minesweeperBoard[r][c] === -1) {
+                revealedBoard[r][c] = true;
+                revealAllMines();
+                mineGameOver = true;
+                clearInterval(mineTimer);
+                document.getElementById('loseText').textContent = '踩到地雷了！游戏结束。';
+                document.getElementById('loseMessage').style.display = 'block';
+                renderMinesweeper();
+                return;
+            }
+
+            revealCell(r, c);
+            checkWin();
+            renderMinesweeper();
+        }
+
+        function revealCell(r, c) {
+            if (r < 0 || r >= boardSize || c < 0 || c >= boardSize || revealedBoard[r][c] || flaggedBoard[r][c]) return;
+
+            revealedBoard[r][c] = true;
+
+            if (minesweeperBoard[r][c] === 0) {
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        revealCell(r + dr, c + dc);
+                    }
+                }
+            }
+        }
+
+        function handleRightClick(r, c) {
+            if (mineGameOver || revealedBoard[r][c]) return;
+
+            flaggedBoard[r][c] = !flaggedBoard[r][c];
+
+            let flagCount = 0;
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (flaggedBoard[r][c]) flagCount++;
+                }
+            }
+
+            document.getElementById('minesLeft').textContent = minesCount - flagCount;
+            renderMinesweeper();
+        }
+
+        function revealAllMines() {
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (minesweeperBoard[r][c] === -1) {
+                        revealedBoard[r][c] = true;
+                    }
+                }
+            }
+        }
+
+        function checkWin() {
+            let unrevealedSafe = 0;
+            for (let r = 0; r < boardSize; r++) {
+                for (let c = 0; c < boardSize; c++) {
+                    if (!revealedBoard[r][c] && minesweeperBoard[r][c] !== -1) {
+                        unrevealedSafe++;
+                    }
+                }
+            }
+
+            if (unrevealedSafe === 0) {
+                mineGameOver = true;
+                clearInterval(mineTimer);
+                document.getElementById('winText').textContent = `恭喜你扫雷成功！用时：${document.getElementById('mineTime').textContent}秒`;
+                document.getElementById('winMessage').style.display = 'block';
+            }
+        }
+
+        let game2048Board = [];
+        let game2048Score = 0;
+
+        function init2048() {
+            game2048Score = 0;
+            game2048Board = [
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ];
+
+            document.getElementById('game2048Score').textContent = '0';
+
+            add2048Tile();
+            add2048Tile();
+            render2048();
+        }
+
+        function add2048Tile() {
+            let emptyCells = [];
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    if (game2048Board[r][c] === 0) {
+                        emptyCells.push({r, c});
+                    }
+                }
+            }
+
+            if (emptyCells.length > 0) {
+                let cell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                game2048Board[cell.r][cell.c] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+
+        function render2048() {
+            const boardEl = document.getElementById('game2048Board');
+            boardEl.innerHTML = '';
+
+            const colors = {
+                0: '#cs50', 2: '#eee4da', 4: '#ede0c8', 8: '#f2b179',
+                16: '#f59563', 32: '#f67c5f', 64: '#f65e3b', 128: '#edcf72',
+                256: '#edcc61', 512: '#edc850', 1024: '#edc53f', 2048: '#edc22e',
+                4096: '#3c3a32', 8192: '#3c3a32'
+            };
+
+            const textColors = {
+                0: 'transparent', 2: '#776e65', 4: '#776e65', 8: '#f9f6f2',
+                16: '#f9f6f2', 32: '#f9f6f2', 64: '#f9f6f2', 128: '#f9f6f2',
+                256: '#f9f6f2', 512: '#f9f6f2', 1024: '#f9f6f2', 2048: '#f9f6f2',
+                4096: '#f9f6f2', 8192: '#f9f6f2'
+            };
+
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    let tile = document.createElement('div');
+                    let value = game2048Board[r][c];
+                    tile.textContent = value || '';
+                    tile.style.cssText = `
+                        width: 80px;
+                        height: 80px;
+                        background: ${colors[value] || '#3c3a32'};
+                        color: ${textColors[value] || '#f9f6f2'};
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: ${value > 999 ? '24px' : '32px'};
+                        font-weight: bold;
+                        border-radius: 8px;
+                        transition: all 0.1s;
+                    `;
+                    boardEl.appendChild(tile);
+                }
+            }
+        }
+
+        function slide(row) {
+            let arr = row.filter(val => val !== 0);
+            let merged = [];
+
+            for (let i = 0; i < arr.length; i++) {
+                if (i + 1 < arr.length && arr[i] === arr[i + 1]) {
+                    merged.push(arr[i] * 2);
+                    game2048Score += arr[i] * 2;
+                    i++;
+                } else {
+                    merged.push(arr[i]);
+                }
+            }
+
+            while (merged.length < 4) {
+                merged.push(0);
+            }
+
+            return merged;
+        }
+
+        function getColumn(board, colIndex) {
+            return [board[0][colIndex], board[1][colIndex], board[2][colIndex], board[3][colIndex]];
+        }
+
+        function setColumn(board, colIndex, column) {
+            for (let i = 0; i < 4; i++) {
+                board[i][colIndex] = column[i];
+            }
+        }
+
+        function move2048(direction) {
+            if (direction === 'left') {
+                for (let r = 0; r < 4; r++) {
+                    game2048Board[r] = slide(game2048Board[r]);
+                }
+            } else if (direction === 'right') {
+                for (let r = 0; r < 4; r++) {
+                    let row = game2048Board[r].reverse();
+                    row = slide(row);
+                    game2048Board[r] = row.reverse();
+                }
+            } else if (direction === 'up') {
+                for (let c = 0; c < 4; c++) {
+                    let column = getColumn(game2048Board, c);
+                    column = slide(column);
+                    setColumn(game2048Board, c, column);
+                }
+            } else if (direction === 'down') {
+                for (let c = 0; c < 4; c++) {
+                    let column = getColumn(game2048Board, c).reverse();
+                    column = slide(column);
+                    column = column.reverse();
+                    setColumn(game2048Board, c, column);
+                }
+            }
+
+            document.getElementById('game2048Score').textContent = game2048Score;
+
+            if (game2048Score > game2048HighScore) {
+                game2048HighScore = game2048Score;
+                localStorage.setItem('game2048HighScore', game2048HighScore);
+                document.getElementById('game2048HighScore').textContent = game2048HighScore;
+            }
+
+            add2048Tile();
+            render2048();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('2048Area').classList.contains('active')) return;
+
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+
+            switch(e.key) {
+                case 'ArrowUp': move2048('up'); break;
+                case 'ArrowDown': move2048('down'); break;
+                case 'ArrowLeft': move2048('left'); break;
+                case 'ArrowRight': move2048('right'); break;
+                case 'r':
+                case 'R': init2048(); break;
+            }
+        });
+
+        let currentMemeIndex = 0;
+
+        function showMeme() {
+            currentMemeIndex = Math.floor(Math.random() * memes.length);
+            document.getElementById('memeText').textContent = memes[currentMemeIndex];
+        }
+
+        function nextMeme() {
+            currentMemeIndex = (currentMemeIndex + 1) % memes.length;
+            document.getElementById('memeText').textContent = memes[currentMemeIndex];
+        }
+
+        function showQuotes() {
+            const container = document.getElementById('quotesContainer');
+            container.innerHTML = '<h3>📖 今日语录</h3>';
+
+            quotes.forEach((quote, index) => {
+                let div = document.createElement('div');
+                div.className = 'quote';
+                div.innerHTML = `"${quote.text}"<div class="author">—— ${quote.author}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        const operatorTasks = [
+            {
+                id: 1,
+                name: "Add算子",
+                description: "实现一个向量加法算子，将两个输入向量对应位置相加",
+                hint: "遍历输入向量，将对应位置的元素相加并写入输出",
+                template: `// 向量加法算子实现
+// 输入: input_x, input_y (长度相同的向量)
+// 输出: output_z
+function vectorAdd(input_x, input_y) {
+    const output_z = [];
+    const length = input_x.length;
+    
+    for (let i = 0; i < length; i++) {
+        // TODO: 在此处填写代码
+        output_z[i] = 0; // 替换为正确实现
+    }
+    
+    return output_z;
+}`,
+                testCases: [
+                    { name: "基本测试 [1,2] + [3,4]", input: [[1,2], [3,4]], expected: [4, 6] },
+                    { name: "包含负数 [-1,5] + [3,-2]", input: [[-1,5], [3,-2]], expected: [2, 3] },
+                    { name: "大数据 [100,200,300] + [1,2,3]", input: [[100,200,300], [1,2,3]], expected: [101, 202, 303] }
+                ],
+                validator: (code, testCase) => {
+                    try {
+                        const vectorAdd = new Function('input_x', 'input_y', code + '; return vectorAdd(input_x, input_y);');
+                        const result = vectorAdd(testCase.input[0], testCase.input[1]);
+                        return JSON.stringify(result) === JSON.stringify(testCase.expected);
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                explanation: `
+                    <h4>📖 向量加法算子 (Vector Add)</h4>
+                    <p><strong>数学定义：</strong>将两个长度相同的向量对应位置元素相加</p>
+                    <p><strong>公式：</strong><code>output[i] = input_x[i] + input_y[i]</code></p>
+                    <p><strong>应用场景：</strong></p>
+                    <ul>
+                        <li>神经网络中的残差连接 (ResNet)</li>
+                        <li>特征图对应位置相加</li>
+                        <li>梯度累加计算</li>
+                    </ul>
+                    <p><strong>昇腾算子实现要点：</strong></p>
+                    <ul>
+                        <li>确保输入向量长度相同</li>
+                        <li>使用向量化操作提高效率</li>
+                        <li>支持广播机制处理不同形状</li>
+                    </ul>
+                `,
+                answer: `// 向量加法算子实现
+// 输入: input_x, input_y (长度相同的向量)
+// 输出: output_z
+function vectorAdd(input_x, input_y) {
+    const output_z = [];
+    const length = input_x.length;
+
+    for (let i = 0; i < length; i++) {
+        output_z[i] = input_x[i] + input_y[i];
+    }
+
+    return output_z;
+}`
+            },
+            {
+                id: 2,
+                name: "ReLU算子",
+                description: "实现ReLU激活函数：f(x) = max(0, x)，将负数置为0",
+                hint: "使用Math.max或者三元运算符判断每个元素是否大于0",
+                template: `// ReLU激活算子实现
+// 输入: input_x (任意实数向量)
+// 输出: output_y，所有负数变为0
+function relu(input_x) {
+    const output_y = [];
+    
+    for (let i = 0; i < input_x.length; i++) {
+        // TODO: 实现ReLU: 如果x<0则输出0，否则输出x
+        output_y[i] = 0;
+    }
+    
+    return output_y;
+}`,
+                testCases: [
+                    { name: "混合正负 [-2, 5, -1, 3]", input: [[-2, 5, -1, 3]], expected: [0, 5, 0, 3] },
+                    { name: "全正 [1, 2, 3]", input: [[1, 2, 3]], expected: [1, 2, 3] },
+                    { name: "全负 [-1, -2, -3]", input: [[-1, -2, -3]], expected: [0, 0, 0] }
+                ],
+                validator: (code, testCase) => {
+                    try {
+                        const relu = new Function('input_x', code + '; return relu(input_x);');
+                        const result = relu(testCase.input[0]);
+                        return JSON.stringify(result) === JSON.stringify(testCase.expected);
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                explanation: `
+                    <h4>📖 ReLU激活函数 (Rectified Linear Unit)</h4>
+                    <p><strong>数学定义：</strong><code>f(x) = max(0, x)</code></p>
+                    <p><strong>几何理解：</strong>将负数"截断"为0，正数保持不变，形似一个折线</p>
+                    <p><strong>函数图像：</strong></p>
+                    <ul>
+                        <li>x < 0 时，f(x) = 0 （水平线）</li>
+                        <li>x ≥ 0 时，f(x) = x （斜线，角度45°）</li>
+                    </ul>
+                    <p><strong>为什么常用？</strong></p>
+                    <ul>
+                        <li><strong>计算高效：</strong>只需判断符号，无需复杂指数运算</li>
+                        <li><strong>缓解梯度消失：</strong>正区间梯度恒为1</li>
+                        <li><strong>稀疏激活：</strong>让一半神经元失活，形成稀疏网络</li>
+                    </ul>
+                    <p><strong>昇腾实现注意：</strong></p>
+                    <ul>
+                        <li>ReLU6变体：f(x) = min(max(0, x), 6)，限制最大输出</li>
+                        <li>Leaky ReLU：x<0时给予微小斜率，避免"死神经元"</li>
+                    </ul>
+                `,
+                answer: `// ReLU激活算子实现
+// 输入: input_x (任意实数向量)
+// 输出: output_y，所有负数变为0
+function relu(input_x) {
+    const output_y = [];
+
+    for (let i = 0; i < input_x.length; i++) {
+        output_y[i] = Math.max(0, input_x[i]);
+    }
+
+    return output_y;
+}`
+            },
+            {
+                id: 3,
+                name: "Softmax算子",
+                description: "实现Softmax函数：exp(x_i) / sum(exp(x_j))，将向量转换为概率分布",
+                hint: "先计算所有exp(x)的和作为分母，再对每个元素计算exp(x)/sum",
+                template: `// Softmax算子实现
+// 输入: input_x (实数向量)
+// 输出: output_y (和为1的概率向量)
+function softmax(input_x) {
+    const output_y = [];
+    
+    // 第一步：计算exp(x)并求和
+    let exp_sum = 0;
+    const exp_values = [];
+    
+    for (let i = 0; i < input_x.length; i++) {
+        // TODO: 计算exp(x[i])并累加到exp_sum
+        exp_values[i] = 1;
+        exp_sum += exp_values[i];
+    }
+    
+    // 第二步：计算softmax
+    for (let i = 0; i < input_x.length; i++) {
+        // TODO: 计算 exp(x[i]) / exp_sum
+        output_y[i] = 0;
+    }
+    
+    return output_y;
+}`,
+                testCases: [
+                    { name: "基本测试 [1, 2, 3]", input: [[1, 2, 3]], expected: null, tolerance: 0.01 },
+                    { name: "[0, 0, 0] (均匀分布)", input: [[0, 0, 0]], expected: null, tolerance: 0.01 }
+                ],
+                validator: (code, testCase) => {
+                    try {
+                        const softmax = new Function('input_x', code + '; return softmax(input_x);');
+                        const result = softmax(testCase.input[0]);
+                        const sum = result.reduce((a, b) => a + b, 0);
+                        if (Math.abs(sum - 1) > 0.01) return false;
+                        if (testCase.expected !== null) {
+                            for (let i = 0; i < result.length; i++) {
+                                if (Math.abs(result[i] - testCase.expected[i]) > 0.01) return false;
+                            }
+                        }
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                explanation: `
+                    <h4>📖 Softmax函数</h4>
+                    <p><strong>数学定义：</strong><code>softmax(x_i) = exp(x_i) / Σexp(x_j)</code></p>
+                    <p><strong>核心思想：</strong>将任意实数向量转换为概率分布，所有输出值在(0,1)之间且和为1</p>
+                    <p><strong>为什么用exp？</strong></p>
+                    <ul>
+                        <li>exp函数将负数映射到(0,1)，正数映射到(1,∞)</li>
+                        <li>放大差异：大的值变得更大，小的值变得更小</li>
+                        <li>保证非负性：exp恒为正</li>
+                    </ul>
+                    <p><strong>数值稳定性优化（重要！）：</strong></p>
+                    <p>直接计算exp可能溢出。优化方法：</p>
+                    <ul>
+                        <li>找最大值M，用exp(x_i-M)代替exp(x_i)</li>
+                        <li>数学上等价，但避免数值溢出</li>
+                    </ul>
+                    <p><strong>应用场景：</strong></p>
+                    <ul>
+                        <li>多分类神经网络的输出层</li>
+                        <li>输出每个类别的概率</li>
+                        <li>注意力机制(Attention)</li>
+                    </ul>
+                `,
+                answer: `// Softmax算子实现
+// 输入: input_x (实数向量)
+// 输出: output_y (和为1的概率向量)
+function softmax(input_x) {
+    const output_y = [];
+
+    let exp_sum = 0;
+    const exp_values = [];
+
+    for (let i = 0; i < input_x.length; i++) {
+        exp_values[i] = Math.exp(input_x[i]);
+        exp_sum += exp_values[i];
+    }
+
+    for (let i = 0; i < input_x.length; i++) {
+        output_y[i] = exp_values[i] / exp_sum;
+    }
+
+    return output_y;
+}`
+            },
+            {
+                id: 4,
+                name: "矩阵乘法",
+                description: "实现矩阵乘法：output[i][j] = sum(A[i][k] * B[k][j])",
+                hint: "三层循环：外层遍历结果行，中层遍历结果列，内层累加求和",
+                template: `// 矩阵乘法算子实现
+// 输入: matrix_a (M×K), matrix_b (K×N)
+// 输出: matrix_c (M×N)
+function matMul(matrix_a, matrix_b) {
+    const M = matrix_a.length;
+    const K = matrix_a[0].length;
+    const N = matrix_b[0].length;
+    
+    const matrix_c = [];
+    
+    for (let i = 0; i < M; i++) {
+        matrix_c[i] = [];
+        for (let j = 0; j < N; j++) {
+            // TODO: 计算 matrix_c[i][j] = sum(matrix_a[i][k] * matrix_b[k][j])
+            matrix_c[i][j] = 0;
+        }
+    }
+    
+    return matrix_c;
+}`,
+                testCases: [
+                    { name: "2×2矩阵乘法", input: [[[1,2],[3,4]], [[5,6],[7,8]]], expected: [[19, 22], [43, 50]] },
+                    { name: "2×3 × 3×2矩阵", input: [[[1,2,3],[4,5,6]], [[7,8],[9,10],[11,12]]], expected: [[58, 64], [139, 154]] }
+                ],
+                validator: (code, testCase) => {
+                    try {
+                        const matMul = new Function('matrix_a', 'matrix_b', code + '; return matMul(matrix_a, matrix_b);');
+                        const result = matMul(testCase.input[0], testCase.input[1]);
+                        for (let i = 0; i < result.length; i++) {
+                            for (let j = 0; j < result[i].length; j++) {
+                                if (Math.abs(result[i][j] - testCase.expected[i][j]) > 0.001) return false;
+                            }
+                        }
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                explanation: `
+                    <h4>📖 矩阵乘法 (Matrix Multiplication)</h4>
+                    <p><strong>数学定义：</strong><code>C[i][j] = Σ A[i][k] × B[k][j]</code></p>
+                    <p><strong>维度要求：</strong>A(M×K) × B(K×N) = C(M×N)</p>
+                    <p><strong>计算过程示意：</strong></p>
+                    <ul>
+                        <li>C[0][0] = A[0][0]×B[0][0] + A[0][1]×B[1][0] + ... + A[0][K-1]×B[K-1][0]</li>
+                        <li>C[0][1] = A[0][0]×B[0][1] + A[0][1]×B[1][1] + ... + A[0][K-1]×B[K-1][1]</li>
+                    </ul>
+                    <p><strong>昇腾优化策略：</strong></p>
+                    <ul>
+                        <li><strong>分块计算：</strong>将大矩阵分成小块，利用缓存局部性</li>
+                        <li><strong>向量化：</strong>使用SIMD指令一次处理多个数据</li>
+                        <li><strong>内存布局：</strong>NHWC vs NCHW 格式选择</li>
+                    </ul>
+                    <p><strong>应用场景：</strong></p>
+                    <ul>
+                        <li>全连接层 (Fully Connected Layer)</li>
+                        <li>Transformer中的QKV变换</li>
+                        <li>卷积层转换为矩阵乘法 (Im2Col)</li>
+                    </ul>
+                `,
+                answer: `// 矩阵乘法算子实现
+// 输入: matrix_a (M×K), matrix_b (K×N)
+// 输出: matrix_c (M×N)
+function matMul(matrix_a, matrix_b) {
+    const M = matrix_a.length;
+    const K = matrix_a[0].length;
+    const N = matrix_b[0].length;
+
+    const matrix_c = [];
+
+    for (let i = 0; i < M; i++) {
+        matrix_c[i] = [];
+        for (let j = 0; j < N; j++) {
+            let sum = 0;
+            for (let k = 0; k < K; k++) {
+                sum += matrix_a[i][k] * matrix_b[k][j];
+            }
+            matrix_c[i][j] = sum;
+        }
+    }
+
+    return matrix_c;
+}`
+            },
+            {
+                id: 5,
+                name: "卷积操作",
+                description: "实现二维卷积：用kernel对input进行滑动窗口点积运算",
+                hint: "遍历输出的每个位置，取对应的输入子区域与kernel做元素乘法求和",
+                template: `// 2D卷积算子实现 (简化版)
+// 输入: input (H×W), kernel (3×3), stride=1
+// 输出: output ((H-2)×(W-2))
+function conv2d(input, kernel) {
+    const H = input.length;
+    const W = input[0].length;
+    const K = kernel.length;
+    const outH = H - K + 1;
+    const outW = W - K + 1;
+    
+    const output = [];
+    
+    for (let i = 0; i < outH; i++) {
+        output[i] = [];
+        for (let j = 0; j < outW; j++) {
+            // TODO: 计算卷积 - 对kernel大小的区域进行点积
+            let sum = 0;
+            for (let ki = 0; ki < K; ki++) {
+                for (let kj = 0; kj < K; kj++) {
+                    // sum += input[i+ki][j+kj] * kernel[ki][kj];
+                }
+            }
+            output[i][j] = sum;
+        }
+    }
+    
+    return output;
+}`,
+                testCases: [
+                    { name: "3×3图像与3×3 kernel", input: [[[1,2,3],[4,5,6],[7,8,9]], [[1,0,-1],[0,0,0],[-1,0,1]]], expected: [[0]] }
+                ],
+                validator: (code, testCase) => {
+                    try {
+                        const conv2d = new Function('input', 'kernel', code + '; return conv2d(input, kernel);');
+                        const result = conv2d(testCase.input[0], testCase.input[1]);
+                        return JSON.stringify(result) === JSON.stringify(testCase.expected);
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                explanation: `
+                    <h4>📖 二维卷积 (2D Convolution)</h4>
+                    <p><strong>核心思想：</strong>用一个小窗口(kernel)在图像上滑动，每次计算窗口内元素与kernel的加权和</p>
+                    <p><strong>计算公式：</strong><code>output[i][j] = Σ input[i+ki][j+kj] × kernel[ki][kj]</code></p>
+                    <p><strong>直观理解：</strong></p>
+                    <ul>
+                        <li>kernel就像一个"放大镜"，每次看图像的一小块</li>
+                        <li>对应位置相乘再求和，提取局部特征</li>
+                        <li>滑动整个图像，检测不同位置的相同特征</li>
+                    </ul>
+                    <p><strong>关键参数：</strong></p>
+                    <ul>
+                        <li><strong>Stride(步长)：</strong>kernel每次移动的间隔，stride=1表示逐像素移动</li>
+                        <li><strong>Padding：</strong>边缘填充，控制输出尺寸</li>
+                        <li><strong>Dilation：</strong>空洞卷积，kernel采样间隔</li>
+                    </ul>
+                    <p><strong>昇腾优化技术：</strong></p>
+                    <ul>
+                        <li><strong>Winograd算法：</strong>减少乘法次数</li>
+                        <li><strong>Im2Col：</strong>将卷积转换为矩阵乘法</li>
+                        <li><strong>深度可分离卷积：</strong>逐通道卷积+1×1卷积，大幅减少计算量</li>
+                    </ul>
+                    <p><strong>应用场景：</strong></p>
+                    <ul>
+                        <li>边缘检测、模糊、锐化等图像处理</li>
+                        <li>CNN特征提取（与图像的空间结构完美匹配）</li>
+                        <li>目标检测、语义分割的骨干网络</li>
+                    </ul>
+                `,
+                answer: `// 2D卷积算子实现 (简化版)
+// 输入: input (H×W), kernel (3×3), stride=1
+// 输出: output ((H-2)×(W-2))
+function conv2d(input, kernel) {
+    const H = input.length;
+    const W = input[0].length;
+    const K = kernel.length;
+    const outH = H - K + 1;
+    const outW = W - K + 1;
+
+    const output = [];
+
+    for (let i = 0; i < outH; i++) {
+        output[i] = [];
+        for (let j = 0; j < outW; j++) {
+            let sum = 0;
+            for (let ki = 0; ki < K; ki++) {
+                for (let kj = 0; kj < K; kj++) {
+                    sum += input[i+ki][j+kj] * kernel[ki][kj];
+                }
+            }
+            output[i][j] = sum;
+        }
+    }
+
+    return output;
+}`
+            }
+        ];
+
+        let currentTaskIndex = 0;
+        let completedTasks = new Set();
+
+        function initOperator() {
+            renderTaskList();
+            selectTask(0);
+        }
+
+        function renderTaskList() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            operatorTasks.forEach((task, index) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item' + (index === currentTaskIndex ? ' active' : '') + (completedTasks.has(index) ? ' completed' : '');
+                taskItem.innerHTML = `
+                    <div>${task.id}. ${task.name}</div>
+                    <div class="task-status">${completedTasks.has(index) ? '✅ 已完成' : '⏳ 待完成'}</div>
+                `;
+                taskItem.onclick = () => selectTask(index);
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        function selectTask(index) {
+            currentTaskIndex = index;
+            const task = operatorTasks[index];
+            
+            document.getElementById('currentTaskTitle').textContent = `${task.id}. ${task.name} - ${task.description}`;
+            document.getElementById('taskHint').textContent = '💡 提示：' + task.hint;
+            document.getElementById('operatorCode').value = task.template;
+            
+            renderTestCases();
+            document.getElementById('testOutput').textContent = '等待运行...';
+            
+            renderTaskList();
+        }
+
+        function renderTestCases() {
+            const task = operatorTasks[currentTaskIndex];
+            const testCasesEl = document.getElementById('testCases');
+            testCasesEl.innerHTML = '';
+            
+            task.testCases.forEach((tc, index) => {
+                const tcEl = document.createElement('div');
+                tcEl.className = 'test-case';
+                tcEl.id = 'testCase' + index;
+                tcEl.innerHTML = `
+                    <div class="test-case-name">测试 ${index + 1}: ${tc.name}</div>
+                    <div class="test-case-content">
+                        输入: ${JSON.stringify(tc.input)}<br>
+                        期望: ${tc.expected !== null ? JSON.stringify(tc.expected) : '(概率和=1)'}
+                    </div>
+                `;
+                testCasesEl.appendChild(tcEl);
+            });
+        }
+
+        document.getElementById('btnRunTest').onclick = function() {
+            const task = operatorTasks[currentTaskIndex];
+            const userCode = document.getElementById('operatorCode').value;
+            let allPass = true;
+            let output = [];
+            
+            task.testCases.forEach((tc, index) => {
+                const result = task.validator(userCode, tc);
+                const tcEl = document.getElementById('testCase' + index);
+                
+                if (result) {
+                    tcEl.className = 'test-case pass';
+                    output.push(`✅ 测试 ${index + 1} 通过`);
+                } else {
+                    tcEl.className = 'test-case fail';
+                    output.push(`❌ 测试 ${index + 1} 失败`);
+                    allPass = false;
+                }
+            });
+            
+            document.getElementById('testOutput').textContent = output.join('\n');
+            
+            if (allPass) {
+                completedTasks.add(currentTaskIndex);
+                renderTaskList();
+                document.getElementById('winText').textContent = `🎉 恭喜完成"${task.name}"算子开发！`;
+                document.getElementById('winMessage').style.display = 'block';
+                
+                if (currentTaskIndex < operatorTasks.length - 1) {
+                    setTimeout(() => {
+                        closeMessage();
+                        selectTask(currentTaskIndex + 1);
+                    }, 2000);
+                } else {
+                    setTimeout(() => {
+                        closeMessage();
+                        document.getElementById('winText').textContent = '🏆 太棒了！你已完成所有算子训练！';
+                        document.getElementById('winMessage').style.display = 'block';
+                    }, 2000);
+                }
+            }
+        };
+
+        document.getElementById('btnShowHint').onclick = function() {
+            const task = operatorTasks[currentTaskIndex];
+            document.getElementById('taskHint').textContent = '💡 提示：' + task.hint;
+        };
+
+        document.getElementById('btnShowAnswer').onclick = function() {
+            const task = operatorTasks[currentTaskIndex];
+            document.getElementById('operatorCode').value = task.answer;
+            document.getElementById('testOutput').textContent = '📖 已显示答案，可以点击"运行测试"验证答案是否正确！';
+        };
+
+        document.getElementById('btnShowExplain').onclick = function() {
+            const task = operatorTasks[currentTaskIndex];
+            document.getElementById('explainContent').innerHTML = task.explanation;
+        };
+
+        document.getElementById('btnResetCode').onclick = function() {
+            const task = operatorTasks[currentTaskIndex];
+            document.getElementById('operatorCode').value = task.template;
+            document.getElementById('testOutput').textContent = '代码已重置，请重新编写...';
+            
+            task.testCases.forEach((tc, index) => {
+                const tcEl = document.getElementById('testCase' + index);
+                tcEl.className = 'test-case';
+            });
+        };
+
+        switchGame('home');
+    </script>
+</body>
+</html>
